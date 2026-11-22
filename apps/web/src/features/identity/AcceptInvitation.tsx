@@ -70,30 +70,34 @@ export function AcceptInvitation({
             >
               <fieldset disabled={busy}>
                 <legend>Define tu contraseña</legend>
-                <label htmlFor="invite-password">Nueva contraseña</label>
-                <input
-                  id="invite-password"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={12}
-                  maxLength={72}
-                  required
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-                <label htmlFor="invite-password-repeat">
-                  Confirma la contraseña
-                </label>
-                <input
-                  id="invite-password-repeat"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={12}
-                  maxLength={72}
-                  required
-                  value={confirmation}
-                  onChange={(event) => setConfirmation(event.target.value)}
-                />
+                <p>
+                  <label htmlFor="invite-password">Nueva contraseña</label>
+                  <input
+                    id="invite-password"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={12}
+                    maxLength={72}
+                    required
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                </p>
+                <p>
+                  <label htmlFor="invite-password-repeat">
+                    Confirma la contraseña
+                  </label>
+                  <input
+                    id="invite-password-repeat"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={12}
+                    maxLength={72}
+                    required
+                    value={confirmation}
+                    onChange={(event) => setConfirmation(event.target.value)}
+                  />
+                </p>
                 <button type="submit">
                   {busy ? 'Guardando…' : 'Guardar contraseña'}
                 </button>

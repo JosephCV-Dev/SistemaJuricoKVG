@@ -203,7 +203,7 @@ export function AssignedCases({
         ) : (
           <p>No hay expedientes asignados o concedidos con esos filtros.</p>
         ))}
-      {results && (
+      {results && (results.offset > 0 || results.hasMore) && (
         <div className="actions">
           <button
             className="button-secondary"

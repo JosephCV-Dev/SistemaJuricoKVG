@@ -71,6 +71,25 @@ PLAYWRIGHT_MODULE_PATH=/ruta/externa/playwright/index.mjs node apps/api/scripts/
 La ejecución del 18 de noviembre de 2026 pasó con las dos cuentas y las tres
 anchuras, sin errores de JavaScript.
 
+### Formularios y acciones por rol
+
+Las etiquetas permanecen junto a sus campos al cambiar de ancho. Los campos
+repetibles del cliente se agrupan por contacto o identificación. La paginación
+aparece cuando hay otra página a la que avanzar o retroceder.
+
+En Documentos, el selector de archivo ocupa una fila completa. Si se pierde
+la respuesta de una carga, el reintento conserva el identificador y consulta
+el estado cuando el servidor ya recibió el archivo. **Preparar otra carga**
+limpia el formulario. Los expedientes concluidos y archivados indican que la
+carga está cerrada.
+
+El 21 de noviembre de 2026 se comprobó la web compilada en Chromium a 320,
+390, 768 y 1280 px. El recorrido usó respuestas HTTP ficticias para acceso,
+activación, MFA y las vistas de Secretaría, Abogado y Administración. Incluyó
+etiquetas, separación entre controles, desbordamiento horizontal, interrupción
+y reintento de una carga, error de listado y conflicto al guardar configuración.
+La comprobación autenticada en Render queda pendiente.
+
 ### Expedientes y documentos por rol
 
 El expediente se identifica con un solo encabezado y conserva el botón de

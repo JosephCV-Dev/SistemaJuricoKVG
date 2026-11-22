@@ -95,7 +95,7 @@ export function CaseReassignmentWorkspace({
                 No hay expedientes disponibles para reasignar con ese folio.
               </p>
             ))}
-          {results && (
+          {results && (results.offset > 0 || results.hasMore) && (
             <div className="actions">
               <button
                 className="button-secondary"

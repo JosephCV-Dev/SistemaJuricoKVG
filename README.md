@@ -8,11 +8,7 @@ en desarrollo y un recorrido de Chromium local, incluidos formularios y vista m�
 El prototipo completo y su despliegue de prueba siguen pendientes. La interfaz adopta el diseño entregado por el usuario: menú lateral, logo KVG,
 formularios y vistas separadas, con acciones según las capacidades de la sesión.
 
-**Alcance actual:** seguimos en desarrollo local con el Supabase existente y datos
-ficticios, sin nuevas cuentas ni servicios. Antivirus y despliegue separado se
-posponen. La demo local y la de Render pueden habilitar cargas ficticias en
-modo beta sin antivirus. Los pasos 4A a 4D añaden consulta, edición, asignaciones y seguimiento
-sobre el Supabase de desarrollo. Consulta [seguridad y alcance vigente](docs/security-current-scope.md).
+Link del sistema: [text](https://sistemajuridicokvg.onrender.com/)
 
 ## Arquitectura elegida
 
@@ -185,9 +181,3 @@ Para el Web Service de Render, consulta [la configuración de la demo](docs/rend
 Se conserva el paquete de imágenes/proxy y las pruebas HTTPS locales como trabajo
 preparado para el futuro, sin exigir ahora servidor, dominio ni segundo Supabase.
 [Preparación pospuesta de 3C](docs/staging-deployment.md).
-
-Commit sugerido:
-
-```text
-feat(clients): ampliar búsqueda y editar con control de revisión
-```

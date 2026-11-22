@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   createUpload,
-  transfer,
+  receiveUpload,
   listDocuments,
   getDocument,
   downloadVersion,
@@ -51,7 +51,7 @@ test('documentos conservan solicitud y transfieren archivo con cookie/CSRF sin J
     'upload',
   );
   const file = new File(['texto ficticio'], 'file.pdf');
-  await transfer('upload', file, new AbortController().signal);
+  await receiveUpload(upload, file, new AbortController().signal);
   const post = calls.find((c) => c.path.endsWith('/uploads'));
   assert.equal(JSON.parse(post.init.body).requestId, 'request');
   const put = calls.find((c) => c.path.endsWith('/content'));
@@ -89,4 +89,23 @@ test('descarga conserva bytes del adjunto y no genera URL pública', async (t) =
   });
   const blob = await downloadVersion('version', new AbortController().signal);
   assert.equal(await blob.text(), 'original');
+});
+
+test('una reserva ya recibida consulta su estado sin reenviar el archivo', async (t) => {
+  const received = { ...upload, state: 'PENDIENTE_VERIFICACION' };
+  const status = { ...received, caseId: 'case', versionId: null, result: null };
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (path, options) => {
+    requests.push([options.method, path]);
+    return Response.json(status);
+  });
+  assert.deepEqual(
+    await receiveUpload(
+      received,
+      new File(['contenido'], 'prueba.pdf'),
+      new AbortController().signal,
+    ),
+    status,
+  );
+  assert.deepEqual(requests, [['GET', '/api/v1/documents/uploads/upload']]);
 });

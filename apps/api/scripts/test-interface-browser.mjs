@@ -56,12 +56,41 @@ try {
   }
 
   async function fits(page) {
-    assert.equal(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-      true,
-    );
+    const problems = await page.evaluate(() => {
+      const problems = [];
+      if (document.documentElement.scrollWidth > innerWidth)
+        problems.push('La página desborda el ancho disponible.');
+      for (const form of document.forms) {
+        for (const control of form.querySelectorAll(
+          'input, select, textarea',
+        )) {
+          if (control.getClientRects().length && !control.labels?.length)
+            problems.push('Campo sin etiqueta: ' + control.id);
+        }
+      }
+      for (const group of document.querySelectorAll('.actions, .detail-tabs')) {
+        const buttons = Array.from(
+          group.querySelectorAll(':scope > button'),
+        ).filter((button) => button.getClientRects().length);
+        for (let i = 1; i < buttons.length; i++) {
+          const a = buttons[i - 1].getBoundingClientRect();
+          const b = buttons[i].getBoundingClientRect();
+          if (
+            Math.max(
+              b.left - a.right,
+              a.left - b.right,
+              b.top - a.bottom,
+              a.top - b.bottom,
+            ) < 3
+          )
+            problems.push(
+              'Botones sin separación: ' + buttons[i].textContent.trim(),
+            );
+        }
+      }
+      return problems;
+    });
+    assert.deepEqual(problems, []);
   }
 
   function menu(page) {

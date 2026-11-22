@@ -197,7 +197,7 @@ export function CaseProgressEditor({
           ) : (
             <p>No hay versiones autorizadas con ese nombre.</p>
           ))}
-        {results && (
+        {results && (results.offset > 0 || results.hasMore) && (
           <div className="actions">
             <button
               className="button-secondary"

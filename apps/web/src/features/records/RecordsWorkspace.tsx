@@ -515,7 +515,7 @@ export function RecordsWorkspace({
                 </button>
               </fieldset>
             </form>
-            {!busy && clients.items.length === 0 && (
+            {!busy && !error && clients.items.length === 0 && (
               <p>No hay clientes visibles que coincidan con la búsqueda.</p>
             )}
             {clients.items.length > 0 && (
@@ -568,26 +568,28 @@ export function RecordsWorkspace({
                 </table>
               </div>
             )}
-            <p className="actions">
-              <button
-                className="button-secondary"
-                type="button"
-                disabled={busy || clients.offset === 0}
-                onClick={() =>
-                  loadClients(Math.max(0, clients.offset - clients.limit))
-                }
-              >
-                Clientes anteriores
-              </button>
-              <button
-                className="button-secondary"
-                type="button"
-                disabled={busy || !clients.hasMore}
-                onClick={() => loadClients(clients.offset + clients.limit)}
-              >
-                Clientes siguientes
-              </button>
-            </p>
+            {(clients.offset > 0 || clients.hasMore) && (
+              <p className="actions">
+                <button
+                  className="button-secondary"
+                  type="button"
+                  disabled={busy || clients.offset === 0}
+                  onClick={() =>
+                    loadClients(Math.max(0, clients.offset - clients.limit))
+                  }
+                >
+                  Clientes anteriores
+                </button>
+                <button
+                  className="button-secondary"
+                  type="button"
+                  disabled={busy || !clients.hasMore}
+                  onClick={() => loadClients(clients.offset + clients.limit)}
+                >
+                  Clientes siguientes
+                </button>
+              </p>
+            )}
           </div>
           {view === 'client' && client && editTypes && (
             <ClientEditor
@@ -815,7 +817,7 @@ export function RecordsWorkspace({
                 </button>
               </fieldset>
             </form>
-            {!busy && cases.items.length === 0 && (
+            {!busy && !error && cases.items.length === 0 && (
               <p>No hay expedientes visibles que coincidan con la búsqueda.</p>
             )}
             {cases.items.length > 0 && (
@@ -861,26 +863,28 @@ export function RecordsWorkspace({
                 </table>
               </div>
             )}
-            <p className="actions">
-              <button
-                className="button-secondary"
-                type="button"
-                disabled={busy || cases.offset === 0}
-                onClick={() =>
-                  loadCases(Math.max(0, cases.offset - cases.limit))
-                }
-              >
-                Expedientes anteriores
-              </button>
-              <button
-                className="button-secondary"
-                type="button"
-                disabled={busy || !cases.hasMore}
-                onClick={() => loadCases(cases.offset + cases.limit)}
-              >
-                Expedientes siguientes
-              </button>
-            </p>
+            {(cases.offset > 0 || cases.hasMore) && (
+              <p className="actions">
+                <button
+                  className="button-secondary"
+                  type="button"
+                  disabled={busy || cases.offset === 0}
+                  onClick={() =>
+                    loadCases(Math.max(0, cases.offset - cases.limit))
+                  }
+                >
+                  Expedientes anteriores
+                </button>
+                <button
+                  className="button-secondary"
+                  type="button"
+                  disabled={busy || !cases.hasMore}
+                  onClick={() => loadCases(cases.offset + cases.limit)}
+                >
+                  Expedientes siguientes
+                </button>
+              </p>
+            )}
           </div>
           {view === 'case' &&
             caseDetail &&

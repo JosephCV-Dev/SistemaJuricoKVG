@@ -39,16 +39,18 @@ export function StaffAccessList({
               >
                 <fieldset disabled={busy}>
                   <legend>Revocar concesión</legend>
-                  <label htmlFor={`access-reason-${entry.id}`}>
-                    Motivo de la revocación
-                  </label>
-                  <textarea
-                    id={`access-reason-${entry.id}`}
-                    required
-                    maxLength={2000}
-                    value={reason}
-                    onChange={(event) => setReason(event.target.value)}
-                  />
+                  <p>
+                    <label htmlFor={`access-reason-${entry.id}`}>
+                      Motivo de la revocación
+                    </label>
+                    <textarea
+                      id={`access-reason-${entry.id}`}
+                      required
+                      maxLength={2000}
+                      value={reason}
+                      onChange={(event) => setReason(event.target.value)}
+                    />
+                  </p>
                   <div className="actions">
                     <button type="submit" disabled={!reason.trim()}>
                       Confirmar revocación

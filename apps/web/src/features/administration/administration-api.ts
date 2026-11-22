@@ -3,7 +3,7 @@ import type {
   AuditPage,
   ConfigurationSnapshot,
 } from '@kvg/contracts';
-import { getJson, mutate } from '../../shared/api/session-http';
+import { getJson, mutate, readJson } from '../../shared/api/session-http.ts';
 
 export const listAudit = async (
   filters: URLSearchParams,
@@ -25,5 +25,11 @@ export async function saveConfiguration(
   input: object,
   signal: AbortSignal,
 ): Promise<void> {
-  await mutate('/api/v1/configuration' + path, input, signal, method);
+  const response = await mutate(
+    '/api/v1/configuration' + path,
+    input,
+    signal,
+    method,
+  );
+  if (!response.ok) await readJson(response);
 }

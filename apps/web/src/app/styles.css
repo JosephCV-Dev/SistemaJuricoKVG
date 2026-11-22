@@ -182,16 +182,32 @@ form {
   max-width: 680px;
   margin-bottom: 24px;
 }
+form > fieldset + fieldset,
+form > fieldset + .actions {
+  margin-top: 18px;
+}
 fieldset {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 14px 18px;
 }
 fieldset p {
   margin: 0;
+}
+fieldset p:has(> label) {
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+fieldset > fieldset,
+fieldset > p:not(:has(label)),
+fieldset > p:has(input[type='file']) {
+  grid-column: 1 / -1;
+}
+fieldset > fieldset {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }
 fieldset > button,
 fieldset > .actions,
@@ -210,6 +226,8 @@ input,
 select,
 textarea,
 button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font: inherit;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -275,7 +293,25 @@ button:disabled {
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
+}
+.actions:empty {
+  display: none;
+}
+nav.actions [aria-pressed='true'] {
+  color: var(--ac);
+  background: var(--acb);
+  border-color: var(--ac);
+  font-weight: 600;
+}
+.actions:not(:empty) + :is(form, section, details, h3, p),
+details[open] > summary + form {
+  margin-top: 16px;
+}
+li:has(> button) + li,
+li:has(> .actions) + li {
+  margin-top: 8px;
 }
 .table-wrap {
   overflow-x: auto;
@@ -470,6 +506,7 @@ code {
 @media (max-width: 760px) {
   .app-layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
   .sidebar {
     border-right: 0;
@@ -514,7 +551,7 @@ code {
   }
   .home-grid,
   fieldset {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   dl {
     grid-template-columns: 1fr;
@@ -540,10 +577,29 @@ code {
 .upload-panel summary {
   cursor: pointer;
   font-weight: 500;
+}
+.upload-panel summary .app-icon {
+  margin-inline: 4px 8px;
+}
+.upload-panel[open] summary {
   margin-bottom: 12px;
+}
+.upload-panel form {
+  margin-bottom: 0;
 }
 input[type='file'] {
   max-width: 100%;
+  padding: 4px;
+}
+input[type='file']::file-selector-button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 5px 10px;
+  margin-inline-end: 10px;
+  cursor: pointer;
 }
 
 .page-header h1,

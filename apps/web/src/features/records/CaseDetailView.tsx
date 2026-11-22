@@ -89,6 +89,8 @@ export function CaseDetailView({
   const activeAssignments = caseDetail.assignments.filter(
     (item) => item.active,
   );
+  const closed =
+    caseDetail.status === 'ARCHIVADO' || caseDetail.status === 'CONCLUIDO';
   const principal = activeAssignments.find(
     (item) => item.function === 'PRINCIPAL',
   );
@@ -238,10 +240,16 @@ export function CaseDetailView({
       </section>
       {documentsOpened && canConsultDocuments && (
         <div hidden={section !== 'documents'}>
+          {closed && canUploadDocuments && (
+            <p className="file-note">
+              Expediente {statusLabel[caseDetail.status].toLowerCase()}. La
+              carga de documentos está cerrada.
+            </p>
+          )}
           <CaseDocuments
             key={caseDetail.id}
             caseId={caseDetail.id}
-            canUpload={canUploadDocuments}
+            canUpload={canUploadDocuments && !closed}
             canDownload={canDownloadDocuments}
             reviewFirst={reviewFirst}
             onAccessFailure={onAccessFailure}

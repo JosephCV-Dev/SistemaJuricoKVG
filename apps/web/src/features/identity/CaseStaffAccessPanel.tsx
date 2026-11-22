@@ -57,15 +57,17 @@ export function CaseStaffAccessPanel({
           >
             <fieldset disabled={busy}>
               <legend>Buscar destinatario autorizado</legend>
-              <label htmlFor="case-access-email">Correo de la persona</label>
-              <input
-                id="case-access-email"
-                type="email"
-                required
-                maxLength={254}
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
+              <p>
+                <label htmlFor="case-access-email">Correo de la persona</label>
+                <input
+                  id="case-access-email"
+                  type="email"
+                  required
+                  maxLength={254}
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </p>
               <button type="submit">Buscar persona</button>
             </fieldset>
           </form>

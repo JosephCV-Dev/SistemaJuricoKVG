@@ -177,13 +177,15 @@ export function StaffWorkspace({
           >
             <fieldset disabled={busy}>
               <legend>Buscar en el directorio</legend>
-              <label htmlFor="staff-filter">Nombre o correo</label>
-              <input
-                id="staff-filter"
-                maxLength={200}
-                value={filter}
-                onChange={(event) => setFilter(event.target.value)}
-              />
+              <p>
+                <label htmlFor="staff-filter">Nombre o correo</label>
+                <input
+                  id="staff-filter"
+                  maxLength={200}
+                  value={filter}
+                  onChange={(event) => setFilter(event.target.value)}
+                />
+              </p>
               <button type="submit">
                 <Icon name="search" />
                 Buscar usuarios

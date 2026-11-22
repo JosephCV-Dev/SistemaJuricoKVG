@@ -13,7 +13,7 @@ import {
   createVersionUpload,
   documentVersions,
   saveDocumentDownload,
-  transfer,
+  receiveUpload,
   uploadAvailability,
   uploadStatus,
 } from './documents-api';
@@ -137,10 +137,7 @@ export function DocumentVersions({
                 input,
                 signal,
               );
-              const next =
-                upload.state === 'RECIBIENDO'
-                  ? await transfer(upload.id, file, signal)
-                  : await uploadStatus(upload.id, signal);
+              const next = await receiveUpload(upload, file, signal);
               setStatus(next);
               if (next.state === 'HABILITADO') await onPublished(signal);
             });

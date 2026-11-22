@@ -15,7 +15,7 @@ import {
   categories,
   uploadAvailability,
   createUpload,
-  transfer,
+  receiveUpload,
   uploadStatus,
   listDocuments,
   getDocument,
@@ -44,12 +44,7 @@ export function CaseDocuments({
   onAccessFailure: (status: number) => void;
   onOpenCase?: (id: string) => void;
 }) {
-  const [page, setPage] = useState<RecordPage<DocumentSummary>>({
-    items: [],
-    limit: 20,
-    offset: 0,
-    hasMore: false,
-  });
+  const [page, setPage] = useState<RecordPage<DocumentSummary> | null>(null);
   const [catalog, setCatalog] = useState<DocumentCategory[]>([]);
   const [uploadsEnabled, setUploadsEnabled] = useState<boolean | null>(null);
   const [beta, setBeta] = useState(false);
@@ -87,7 +82,7 @@ export function CaseDocuments({
           failure instanceof AuthRequestError &&
           [401, 403].includes(failure.status)
         ) {
-          setPage({ items: [], limit: 20, offset: 0, hasMore: false });
+          setPage(null);
           setDetail(null);
           onAccessFailure(failure.status);
         }
@@ -104,6 +99,14 @@ export function CaseDocuments({
       }
     }
   }
+  async function loadPage(offset: number, signal: AbortSignal) {
+    try {
+      setPage(await listDocuments(caseId, offset, signal));
+    } catch (failure) {
+      if (!signal.aborted) setPage(null);
+      throw failure;
+    }
+  }
   async function refreshUploadAvailability(signal: AbortSignal) {
     if (!canUpload) return;
     const availability = await uploadAvailability(signal);
@@ -115,7 +118,7 @@ export function CaseDocuments({
   useEffect(() => {
     setUploadsEnabled(null);
     void run(async (signal) => {
-      setPage(await listDocuments(caseId, 0, signal));
+      await loadPage(0, signal);
       await refreshUploadAvailability(signal);
     });
     return () => {
@@ -125,7 +128,7 @@ export function CaseDocuments({
   }, [caseId, canUpload]);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file || uploadsEnabled !== true) return;
+    if (!file || status || !canUpload || uploadsEnabled !== true) return;
     void run(async (signal) => {
       if (!file.size || file.size > 20_000_000)
         throw new Error('El archivo debe tener entre 1 byte y 20 MB.');
@@ -141,13 +144,15 @@ export function CaseDocuments({
         },
         signal,
       );
-      setStatus(await transfer(created.id, file, signal));
-      setPage(await listDocuments(caseId, 0, signal));
-      setNotice(
-        beta
-          ? 'Archivo recibido. Actualiza documentos para consultar su disponibilidad en la beta.'
-          : 'Archivo recibido. Permanecerá bloqueado hasta completar el análisis.',
-      );
+      const received = await receiveUpload(created, file, signal);
+      setStatus(received);
+      await loadPage(0, signal);
+      if (received.state === 'PENDIENTE_VERIFICACION')
+        setNotice(
+          beta
+            ? 'Archivo recibido. Actualiza documentos para consultar su disponibilidad en la beta.'
+            : 'Archivo recibido. Permanecerá bloqueado hasta completar el análisis.',
+        );
     });
   }
   return (
@@ -178,7 +183,7 @@ export function CaseDocuments({
             onClick={() =>
               void run(async (signal) => {
                 if (status) setStatus(await uploadStatus(status.id, signal));
-                setPage(await listDocuments(caseId, page.offset, signal));
+                await loadPage(page?.offset ?? 0, signal);
                 await refreshUploadAvailability(signal);
               })
             }
@@ -266,9 +271,11 @@ export function CaseDocuments({
               </fieldset>
               {locked && (
                 <div className="actions">
-                  <button type="submit" disabled={busy}>
-                    Reintentar el mismo archivo
-                  </button>
+                  {!status && (
+                    <button type="submit" disabled={busy}>
+                      Reintentar el mismo archivo
+                    </button>
+                  )}
                   <button
                     className="button-secondary"
                     type="button"
@@ -278,6 +285,12 @@ export function CaseDocuments({
                       setStatus(null);
                       setRequest(crypto.randomUUID());
                       setFile(null);
+                      setName('');
+                      setCategory('');
+                      setReason('Carga inicial.');
+                      setNotice('');
+                      setError('');
+                      requestAnimationFrame(() => fileInput.current?.focus());
                       if (fileInput.current) fileInput.current.value = '';
                     }}
                   >
@@ -288,10 +301,10 @@ export function CaseDocuments({
             </form>
           </details>
         )}
-        {!busy && !page.items.length && (
+        {!busy && page?.items.length === 0 && (
           <p>Este expediente no tiene documentos visibles.</p>
         )}
-        {page.items.length > 0 && (
+        {page && page.items.length > 0 && (
           <div
             className="table-wrap"
             role="region"
@@ -343,40 +356,32 @@ export function CaseDocuments({
             </table>
           </div>
         )}
-        <p className="actions">
-          <button
-            className="button-secondary"
-            type="button"
-            disabled={busy || !page.offset}
-            onClick={() =>
-              void run(async (signal) =>
-                setPage(
-                  await listDocuments(
-                    caseId,
-                    Math.max(0, page.offset - page.limit),
-                    signal,
-                  ),
-                ),
-              )
-            }
-          >
-            Documentos anteriores
-          </button>
-          <button
-            className="button-secondary"
-            type="button"
-            disabled={busy || !page.hasMore}
-            onClick={() =>
-              void run(async (signal) =>
-                setPage(
-                  await listDocuments(caseId, page.offset + page.limit, signal),
-                ),
-              )
-            }
-          >
-            Documentos siguientes
-          </button>
-        </p>
+        {page && (page.offset > 0 || page.hasMore) && (
+          <p className="actions">
+            <button
+              className="button-secondary"
+              type="button"
+              disabled={busy || !page.offset}
+              onClick={() =>
+                void run((signal) =>
+                  loadPage(Math.max(0, page.offset - page.limit), signal),
+                )
+              }
+            >
+              Documentos anteriores
+            </button>
+            <button
+              className="button-secondary"
+              type="button"
+              disabled={busy || !page.hasMore}
+              onClick={() =>
+                void run((signal) => loadPage(page.offset + page.limit, signal))
+              }
+            >
+              Documentos siguientes
+            </button>
+          </p>
+        )}
       </div>
       {detail && (
         <DocumentDetails
@@ -391,12 +396,9 @@ export function CaseDocuments({
           onDownload={() => setNotice('Descarga autorizada.')}
           onRetired={async (id, signal) => {
             showList();
-            setPage((previous) => ({
-              ...previous,
-              items: previous.items.filter((row) => row.id !== id),
-            }));
+            setPage(null);
             setNotice(`Documento retirado. ID para recuperación ${id}`);
-            setPage(await listDocuments(caseId, 0, signal));
+            await loadPage(0, signal);
           }}
           onRefresh={() =>
             void run(async (signal) =>
@@ -406,7 +408,7 @@ export function CaseDocuments({
           onSaved={async (id, signal, message) => {
             const updated = await getDocument(id, signal);
             setDetail(updated);
-            setPage(await listDocuments(caseId, 0, signal));
+            await loadPage(0, signal);
             setNotice(message);
           }}
         />

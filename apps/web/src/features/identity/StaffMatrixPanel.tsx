@@ -37,22 +37,24 @@ export function StaffMatrixPanel({
       >
         <fieldset disabled={busy}>
           <legend>Consultar permisos por rol</legend>
-          <label htmlFor="matrix-role">Rol de la matriz</label>
-          <select
-            id="matrix-role"
-            value={role}
-            onChange={(event) => {
-              setRole(event.target.value as StaffRole);
-              setMatrix(null);
-              setSelected(null);
-            }}
-          >
-            {roleOptions.map((item) => (
-              <option key={item} value={item}>
-                {roleLabels[item]}
-              </option>
-            ))}
-          </select>
+          <p>
+            <label htmlFor="matrix-role">Rol de la matriz</label>
+            <select
+              id="matrix-role"
+              value={role}
+              onChange={(event) => {
+                setRole(event.target.value as StaffRole);
+                setMatrix(null);
+                setSelected(null);
+              }}
+            >
+              {roleOptions.map((item) => (
+                <option key={item} value={item}>
+                  {roleLabels[item]}
+                </option>
+              ))}
+            </select>
+          </p>
           <button type="submit">Consultar permisos</button>
         </fieldset>
       </form>

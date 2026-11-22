@@ -26,6 +26,7 @@ import type {
   DocumentVersionHistoryEntry,
   DocumentVersionUploadInput,
   DocumentSummary,
+  DocumentUpload,
   DocumentUploadInput,
   DocumentUploadAvailability,
   RecordPage,
@@ -394,6 +395,15 @@ export async function transfer(
     versionId: nullable(data.versionId),
     result: nullable(data.result),
   };
+}
+export function receiveUpload(
+  upload: DocumentUpload,
+  file: File,
+  signal: AbortSignal,
+): Promise<UploadStatus> {
+  return upload.state === 'RECIBIENDO'
+    ? transfer(upload.id, file, signal)
+    : uploadStatus(upload.id, signal);
 }
 export async function downloadVersion(id: string, signal: AbortSignal) {
   const response = await fetch(

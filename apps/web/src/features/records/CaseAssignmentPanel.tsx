@@ -128,40 +128,42 @@ export function CaseAssignmentPanel({
               </button>
             </fieldset>
           </form>
-          <div className="actions">
-            <button
-              className="button-secondary"
-              type="button"
-              disabled={busy || team.lawyers.offset === 0}
-              onClick={() =>
-                void run((signal) =>
-                  readTeam(
-                    searched,
-                    Math.max(0, team.lawyers.offset - team.lawyers.limit),
-                    signal,
-                  ),
-                )
-              }
-            >
-              Abogados anteriores
-            </button>
-            <button
-              className="button-secondary"
-              type="button"
-              disabled={busy || !team.lawyers.hasMore}
-              onClick={() =>
-                void run((signal) =>
-                  readTeam(
-                    searched,
-                    team.lawyers.offset + team.lawyers.limit,
-                    signal,
-                  ),
-                )
-              }
-            >
-              Abogados siguientes
-            </button>
-          </div>
+          {(team.lawyers.offset > 0 || team.lawyers.hasMore) && (
+            <div className="actions">
+              <button
+                className="button-secondary"
+                type="button"
+                disabled={busy || team.lawyers.offset === 0}
+                onClick={() =>
+                  void run((signal) =>
+                    readTeam(
+                      searched,
+                      Math.max(0, team.lawyers.offset - team.lawyers.limit),
+                      signal,
+                    ),
+                  )
+                }
+              >
+                Abogados anteriores
+              </button>
+              <button
+                className="button-secondary"
+                type="button"
+                disabled={busy || !team.lawyers.hasMore}
+                onClick={() =>
+                  void run((signal) =>
+                    readTeam(
+                      searched,
+                      team.lawyers.offset + team.lawyers.limit,
+                      signal,
+                    ),
+                  )
+                }
+              >
+                Abogados siguientes
+              </button>
+            </div>
+          )}
           {!eligible.length && <p>No hay abogados elegibles en esta página.</p>}
           <form onSubmit={confirm}>
             <fieldset disabled={busy}>

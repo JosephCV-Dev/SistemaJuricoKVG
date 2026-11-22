@@ -62,65 +62,71 @@ export function ClientEditor({
       <p>Revisión {client.revision}</p>
       <fieldset disabled={busy}>
         <legend>Datos del cliente</legend>
-        <label htmlFor="edit-client-name">Nombre completo</label>
-        <input
-          id="edit-client-name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-          maxLength={200}
-          pattern=".*\S.*"
-        />
+        <p>
+          <label htmlFor="edit-client-name">Nombre completo</label>
+          <input
+            id="edit-client-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            required
+            maxLength={200}
+            pattern=".*\S.*"
+          />
+        </p>
       </fieldset>
       <fieldset disabled={busy}>
         <legend>Identificaciones</legend>
         {identifications.map((item, index) => (
           <fieldset key={index}>
             <legend>Identificación {index + 1}</legend>
-            <label htmlFor={`edit-id-type-${index}`}>Tipo</label>
-            <select
-              id={`edit-id-type-${index}`}
-              value={item.type}
-              required
-              onChange={(event) =>
-                setIdentifications(
-                  replaceAt(identifications, index, {
-                    ...item,
-                    type: event.target.value,
-                  }),
-                )
-              }
-            >
-              <option value="">Selecciona un tipo</option>
-              {identificationTypes.map((type) => (
-                <option
-                  key={type.code}
-                  value={type.code}
-                  disabled={
-                    !types.some((active) => active.code === type.code) &&
-                    type.code !== item.type
-                  }
-                >
-                  {type.name}
-                </option>
-              ))}
-            </select>
-            <label htmlFor={`edit-id-value-${index}`}>Valor</label>
-            <input
-              id={`edit-id-value-${index}`}
-              value={item.value}
-              required
-              maxLength={100}
-              pattern=".*\S.*"
-              onChange={(event) =>
-                setIdentifications(
-                  replaceAt(identifications, index, {
-                    ...item,
-                    value: event.target.value,
-                  }),
-                )
-              }
-            />
+            <p>
+              <label htmlFor={`edit-id-type-${index}`}>Tipo</label>
+              <select
+                id={`edit-id-type-${index}`}
+                value={item.type}
+                required
+                onChange={(event) =>
+                  setIdentifications(
+                    replaceAt(identifications, index, {
+                      ...item,
+                      type: event.target.value,
+                    }),
+                  )
+                }
+              >
+                <option value="">Selecciona un tipo</option>
+                {identificationTypes.map((type) => (
+                  <option
+                    key={type.code}
+                    value={type.code}
+                    disabled={
+                      !types.some((active) => active.code === type.code) &&
+                      type.code !== item.type
+                    }
+                  >
+                    {type.name}
+                  </option>
+                ))}
+              </select>
+            </p>
+            <p>
+              <label htmlFor={`edit-id-value-${index}`}>Valor</label>
+              <input
+                id={`edit-id-value-${index}`}
+                value={item.value}
+                required
+                maxLength={100}
+                pattern=".*\S.*"
+                onChange={(event) =>
+                  setIdentifications(
+                    replaceAt(identifications, index, {
+                      ...item,
+                      value: event.target.value,
+                    }),
+                  )
+                }
+              />
+            </p>
             <button
               className="button-secondary"
               type="button"
@@ -151,58 +157,64 @@ export function ClientEditor({
         {contacts.map((item, index) => (
           <fieldset key={index}>
             <legend>Contacto {index + 1}</legend>
-            <label htmlFor={`edit-contact-type-${index}`}>Tipo</label>
-            <select
-              id={`edit-contact-type-${index}`}
-              value={item.type}
-              onChange={(event) =>
-                setContacts(
-                  replaceAt(contacts, index, {
-                    ...item,
-                    type:
-                      event.target.value === 'CORREO' ? 'CORREO' : 'TELEFONO',
-                  }),
-                )
-              }
-            >
-              <option value="CORREO">Correo</option>
-              <option value="TELEFONO">Teléfono</option>
-            </select>
-            <label htmlFor={`edit-contact-value-${index}`}>Valor</label>
-            <input
-              id={`edit-contact-value-${index}`}
-              value={item.value}
-              required
-              type={item.type === 'CORREO' ? 'email' : 'tel'}
-              maxLength={item.type === 'CORREO' ? 254 : 32}
-              onChange={(event) =>
-                setContacts(
-                  replaceAt(contacts, index, {
-                    ...item,
-                    value: event.target.value,
-                  }),
-                )
-              }
-            />
-            <label htmlFor={`edit-contact-label-${index}`}>
-              Etiqueta (opcional)
-            </label>
-            <input
-              id={`edit-contact-label-${index}`}
-              value={item.label ?? ''}
-              maxLength={80}
-              onChange={(event) => {
-                const { label: _label, ...contact } = item;
-                const label = event.target.value;
-                setContacts(
-                  replaceAt(
-                    contacts,
-                    index,
-                    label.trim() ? { ...contact, label } : contact,
-                  ),
-                );
-              }}
-            />
+            <p>
+              <label htmlFor={`edit-contact-type-${index}`}>Tipo</label>
+              <select
+                id={`edit-contact-type-${index}`}
+                value={item.type}
+                onChange={(event) =>
+                  setContacts(
+                    replaceAt(contacts, index, {
+                      ...item,
+                      type:
+                        event.target.value === 'CORREO' ? 'CORREO' : 'TELEFONO',
+                    }),
+                  )
+                }
+              >
+                <option value="CORREO">Correo</option>
+                <option value="TELEFONO">Teléfono</option>
+              </select>
+            </p>
+            <p>
+              <label htmlFor={`edit-contact-value-${index}`}>Valor</label>
+              <input
+                id={`edit-contact-value-${index}`}
+                value={item.value}
+                required
+                type={item.type === 'CORREO' ? 'email' : 'tel'}
+                maxLength={item.type === 'CORREO' ? 254 : 32}
+                onChange={(event) =>
+                  setContacts(
+                    replaceAt(contacts, index, {
+                      ...item,
+                      value: event.target.value,
+                    }),
+                  )
+                }
+              />
+            </p>
+            <p>
+              <label htmlFor={`edit-contact-label-${index}`}>
+                Etiqueta (opcional)
+              </label>
+              <input
+                id={`edit-contact-label-${index}`}
+                value={item.label ?? ''}
+                maxLength={80}
+                onChange={(event) => {
+                  const { label: _label, ...contact } = item;
+                  const label = event.target.value;
+                  setContacts(
+                    replaceAt(
+                      contacts,
+                      index,
+                      label.trim() ? { ...contact, label } : contact,
+                    ),
+                  );
+                }}
+              />
+            </p>
             <label>
               <input
                 type="checkbox"

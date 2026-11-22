@@ -120,6 +120,10 @@ function ConfigurationEditor({
 }) {
   const range =
     editor.kind === 'parameter' ? parameters[editor.record.code] : null;
+  const legend = useRef<HTMLLegendElement>(null);
+  useEffect(() => {
+    legend.current?.focus();
+  }, []);
   return (
     <form
       onSubmit={(event) => {
@@ -128,7 +132,7 @@ function ConfigurationEditor({
       }}
     >
       <fieldset disabled={busy}>
-        <legend>
+        <legend ref={legend} tabIndex={-1}>
           {range?.name ??
             (editor.kind === 'category'
               ? 'Categoría documental'
